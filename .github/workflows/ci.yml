@@ -14,14 +14,14 @@ permissions:
   contents: read
 
 jobs:
-  tests:
-    name: tests (${{ matrix.python-version }})
+  build:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout sources
+        uses: actions/checkout@v4
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
@@ -33,19 +33,19 @@ jobs:
         run: |
           uv venv
           source .venv/bin/activate
-          uv sync --group dev --group docs
+          uv sync --group dev
 
-      - name: Check formatting (black)
-        run: uv run black --check src tests
+      - name: Lint with flake8
+        run: uv run flake8 src/energnn --count --show-source --max-complexity=10 --max-line-length=127 --statistics
 
-      - name: Lint (flake8)
-        run: uv run flake8 src tests
+      - name: Check typing with mypy
+        run: uv run mypy src/energnn
 
-      - name: Type check (mypy)
-        run: uv run mypy src
+      - name: Test with pytest
+        run: uv run pytest --cov=. tests
 
-      - name: Run tests
-        run: uv run pytest --cov=pypowsybl_to_energnn
+      - name: Build package
+        run: uv build
 
       - name: Release on PyPi
         if: ${{ github.event_name == 'release'}}

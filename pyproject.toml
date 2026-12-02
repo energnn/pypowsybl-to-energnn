@@ -31,13 +31,6 @@ dev = [
     "boto3-stubs>=1.28.0",
     "types-tqdm>=4",
 ]
-docs = [
-    "sphinx",
-    "furo",
-    "sphinx-copybutton",
-    "nbsphinx",
-    "ipykernel",
-]
 
 
 [build-system]
