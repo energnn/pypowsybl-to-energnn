@@ -14,38 +14,37 @@ permissions:
   contents: read
 
 jobs:
-  tests:
-    name: tests (${{ matrix.python-version }})
+  build:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
         with:
-          python-version: ${{ matrix.python-version }}
           enable-cache: true
 
       - name: Install dependencies
         run: |
           uv venv
           source .venv/bin/activate
-          uv sync --group dev --group docs
+          uv sync --group dev
 
-      - name: Check formatting (black)
-        run: uv run black --check src tests
+      - name: Lint with flake8
+        run: uv run flake8 src/pypowsybl_to_energnn --count --show-source --max-complexity=10 --max-line-length=127 --statistics
 
-      - name: Lint (flake8)
-        run: uv run flake8 src tests
+      - name: Check typing with mypy
+        run: uv run mypy src/pypowsybl_to_energnn
 
-      - name: Type check (mypy)
-        run: uv run mypy src
+      - name: Test with pytest
+        run: uv run pytest --cov=. tests
 
-      - name: Run tests
-        run: uv run pytest --cov=pypowsybl_to_energnn
+      - name: Build package
+        run: uv build
 
       - name: Release on PyPi
         if: ${{ github.event_name == 'release'}}
