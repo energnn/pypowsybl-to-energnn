@@ -36,10 +36,10 @@ jobs:
           uv sync --group dev
 
       - name: Lint with flake8
-        run: uv run flake8 src/energnn --count --show-source --max-complexity=10 --max-line-length=127 --statistics
+        run: uv run flake8 src/pypowsybl_to_energnn --count --show-source --max-complexity=10 --max-line-length=127 --statistics
 
       - name: Check typing with mypy
-        run: uv run mypy src/energnn
+        run: uv run mypy src/pypowsybl_to_energnn
 
       - name: Test with pytest
         run: uv run pytest --cov=. tests
